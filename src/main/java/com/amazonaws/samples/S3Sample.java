@@ -86,7 +86,8 @@ public class S3Sample {
              * keep your data closer to your applications or users.
              */
             System.out.println("Creating bucket " + bucketName + "\n");
-            s3.createBucket(CreateBucketRequest.builder().bucket(bucketName).build());
+            s3.createBucket(CreateBucketRequest.builder().bucket(bucketName)
+                    .createBucketConfiguration(c -> c.locationConstraint(Region.US_WEST_2.id())).build());
 
             /*
              * List the buckets in your account

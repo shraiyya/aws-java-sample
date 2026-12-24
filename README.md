@@ -1,59 +1,39 @@
-# AWS SDK for Java Sample Project
+# AWS SDK for Java v2 S3 sample
 
-A simple Java application illustrating usage of the AWS SDK for Java.
+This fork updates the original AWS Java sample to SDK v2. It demonstrates bucket creation, object upload, download, listing, and cleanup in `us-west-2`.
 
-## Requirements
+## Build without AWS access
 
-You have a choice of Maven or Gradle
+Use JDK 21 with Maven 3.9 or the supplied Gradle wrapper.
 
-The only requirement of this application is Maven. All other dependencies can
-be installed by building the maven package:
-    
-    mvn package
+```sh
+mvn package
+./gradlew --no-daemon build
+```
 
-Otherwise with gradle you can run the gradlew wrapper and all dependencies will be installed:
+Both builds were verified during the audit. No automated application tests are supplied. Compilation does not verify AWS permissions or live service behavior.
 
-    gradlew build
+## Design
 
-## Basic Configuration
+`S3Sample` uses the SDK default credential chain and a synchronous S3 client. It creates a unique bucket, writes a sample object, reads it, and removes both resources.
 
-You need to set up your AWS security credentials before the sample code is able
-to connect to AWS. You can do this by creating a file named "credentials" at ~/.aws/ 
-(C:\Users\USER_NAME\.aws\ for Windows users) and saving the following lines in the file:
+Bucket creation explicitly sets the location constraint to match the client region. Maven excludes local AWS configuration from application resources.
 
-    [default]
-    aws_access_key_id = <your access key id>
-    aws_secret_access_key = <your secret key>
+## Run intentionally
 
-See the [Security Credentials](http://aws.amazon.com/security-credentials) page
-for more information on getting your keys.
+Configure an authorized AWS profile outside this repository. Use temporary credentials and permissions scoped to the sample resources.
 
-## Running the S3 sample
+```sh
+mvn compile exec:java
+# Or: ./gradlew run
+```
 
-### Prerequisites
-You will need to go to [IAM policies page](https://console.aws.amazon.com/iam/home?#policies), search for the String "S3,"
-and "Attach" the "AmazonS3FullAccess" policy to the user whose credentials exist in 
-your `~/.aws/credentials` file. Otherwise, you will likely get a `AmazonServiceException`/`Access Denied`/`403` error.
+Running the sample makes real AWS requests and can incur charges. The audit only built the project; it did not create cloud resources. If execution fails, inspect and remove any sample resources left behind.
 
-This sample application connects to Amazon's [Simple Storage Service (S3)](http://aws.amazon.com/s3),
-creates a bucket, and uploads a file to that bucket. The code will generate a
-bucket name for you, as well as an example file to upload. All you need to do
-is run it.
+## Security
 
-Maven:
+Never commit AWS credentials or package your local `.aws` directory. The build no longer copies that directory into the JAR.
 
-    mvn clean compile exec:java
+## Attribution
 
-Gradle:
-
-    gradlew clean build run
-
-
-When you start making your own buckets, the S3 documentation provides a good overview
-of the [restrictions for bucket names](http://docs.aws.amazon.com/AmazonS3/latest/dev/BucketRestrictions.html).
-
-## License
-
-This sample application is distributed under the
-[Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0).
-
+This remains a fork of the original AWS sample. Retain the existing Apache 2.0 license and copyright notices.
